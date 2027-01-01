@@ -80,7 +80,19 @@ body.cinema09 :is(#hud,#notice,#map,#p1,#p2,#help){display:none!important}
 #pad18 #style21,#pad18 #gk21{top:68px;width:54px;height:40px;border-radius:14px;right:max(12px,env(safe-area-inset-right))}
 #pad18 #gk21{left:max(12px,env(safe-area-inset-left))}
 @media(max-height:315px){#pad18 #style21,#pad18 #gk21{top:8px;right:68px}#pad18 #gk21{left:68px}}
-</style></head>
+#penPad22{position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(420px,94vw);padding:7px 9px 9px;border-radius:17px;border:1px solid #ffffff47;background:#061328ed;box-shadow:0 6px 26px #0005;text-align:center;z-index:21;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#penPad22[hidden]{display:none!important}
+#penPad22 strong{font:700 13px system-ui;display:block;margin-bottom:6px;color:#c3ff40}
+#penPad22 div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#penPad22 button{touch-action:manipulation;justify-content:center;display:flex;align-items:center;text-align:center;gap:5px;margin:0;padding:3px 1px;border-radius:10px;min-height:44px;background:#1a3655;color:white;font:700 clamp(11px,2.95vw,14px) system-ui;border:1px solid #ffffff35;white-space:nowrap;width:100%}
+#penPad22 b{font:700 20px system-ui;color:#c3ff40}
+#penPad22 button:after{display:none!important}
+#penPad22 button:active{background:#35688c}
+#pad18.penOnly22 :is(#stick18,#buttons18,#style21,#gk21,#view18){display:none!important}
+.touch18.pens08 #notice{top:17%!important}
+.touch18.pens08 #hud{top:5px!important;max-width:78vw;padding:5px!important}
+@media(max-height:360px){#penPad22{bottom:4px;padding:4px 6px}#penPad22 strong{margin-bottom:2px}#penPad22 div{gap:3px}}
+html,body{width:100%;height:100%;overflow:hidden}body>canvas{max-width:100vw}#penPad22{max-width:94vw}#penPad22 button{min-width:0} @media(orientation:portrait){#penPad22 button{flex-direction:column;gap:0;min-height:54px;font-size:13px}} body:has(#penPad22:not([hidden])) #notice{top:18%!important}</style></head>
 <body><canvas></canvas><canvas id="map" width="220" height="146" hidden></canvas><div id="p1"></div><div id="p2"></div><div id="hud"></div><footer id="help"></footer><div id="notice"></div><main><header id="bar"></header><article id="ui"></article></main>
 <script>/*The MIT License
 
@@ -1070,7 +1082,7 @@ p.x=x;p.z=z;p.m.rotation.y=Math.atan2(p.dir,-z*.12)
 Object.assign(B,{x,z,y:.22,vx:0,vz:0,vy:0});possession(p,.85)
 for(let r of sides[1-t])if(dist(p,r)<4)r.z=clamp(r.z+(z>=0?-5:5),33)
 if(!keeper)playFx(1,.25);notice(label+' · '+club(teams[t]).code,1.3);freeze=.7;restart=label;coach08()}
-function step(dt){
+function step(dt){if(fieldPen22()&&freeze<=0){pending=[];return}fieldStep22(dt);
 if(!matchBook.half&&!shootout&&!freeze&&!awaitKick&&!['drill','street','pens','ref'].includes(mode)&&time<=db.length/2&&!(mode==='intl'&&W15.extra)){half21();return}
 if(mode==='drill'){
 if(challenge19&&owner?.t===0&&tries12>shots19.length||cheer&&freeze<=dt||owner?.t===1||Math.abs(B.z)>33.8||B.x<0||!owner&&B.y<.3&&Math.hypot(B.vx,B.vz)<1){drill12();return}
@@ -1408,11 +1420,11 @@ $('notice').textContent=(s.t?L('Tor verteidigen','Defend'):L('Schießen','Shoot'
 $('notice').style.top='15%'
 $('help').textContent=s.t?L('A / D Richtung · K zum Hechten · K allein für Mitte','A / D direction · K to dive · K alone for centre'):L('A / D zielen · W hoch · K schießen','A / D aim · W high · K shoot')
 }
-function takePen(){
-let s=shootout,h=(+!!keys.KeyD)-(+!!keys.KeyA)
+function takePen(direction,high){
+let s=shootout,h=direction??((+!!keys.KeyD)-(+!!keys.KeyA))
 s.aim=s.t?(Math.random()*2-1)*3.49:h*2.88
 s.guess=s.t?h:Math.floor(Math.random()*3)-1
-s.high=s.t?Math.random()<.48:!!keys.KeyW;s.phase='run';s.tau=0
+s.high=s.t?Math.random()<.48:(high??!!keys.KeyW);s.phase='run';s.tau=0
 $('notice').textContent='';keys={};pending=[]}
 function penResult(goal,save=false){
 let s=shootout
@@ -1452,7 +1464,7 @@ let s=shootout
 return [0,1].map(t=>esc(club(teams[t]).code)+' '+s.goals[t]+' <span style="font-size:12px">'+s.results[t].slice(-5).map(ok=>ok?'🟢':'🔴').join('')+'</span>').join(' &nbsp; / &nbsp; ')}
 function penCamera(){
 let s=shootout,d=s.t?-1:1
-cam.position.set(34.65*d,2.38,-.65*d);cam.lookAt(50*d,1.05,0)}
+cam.position.set((34.65-Math.max(0,12/cam.aspect-17))*d,2.38,-.65*d);cam.lookAt(50*d,1.05,0)}
 
 function controls08(){
 let rows=[['W A S D','Laufen','Move'],['Shift','Sprint','Sprint'],['J','Pass / Spieler wechseln','Pass / switch player'],['K','Schuss / Grätsche','Shoot / slide tackle'],['W / S + K','Schussrichtung','Shot direction'],['Q + K','Effetschuss','Curl shot'],['Esc','Pause / Wechsel / Statistik','Pause / subs / statistics'],['V','Zeitlupe öffnen oder schließen','Enter or exit replay'],['C / X','Kamera / Tempo','Camera / speed'],['← →','In der Zeitlupe vor und zurück','Seek replay'],['Space','Zeitlupe anhalten','Pause replay'],['P2','Pfeile · Komma Pass · Punkt Schuss','Arrows · comma pass · period shoot']]
@@ -1477,7 +1489,7 @@ $('ui').innerHTML=s}
 function pick(id,list,v,change=''){return '<select id="'+id+'" onchange="'+change+'">'+list.map((n,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'}
 function home(){
 teams=[db.home,db.away];reset()
-page('<div class="eyebrow">Offline &nbsp; / &nbsp; Club Edition &nbsp; • &nbsp; 0.21</div><h1>PITCHORA <em>27</em></h1><p style="font-size:18px;font-style:italic;color:white;margin:5px 0 18px">Football Without Limits.</p>'+
+page('<div class="eyebrow">Offline &nbsp; / &nbsp; Club Edition &nbsp; • &nbsp; 0.21.1</div><h1>PITCHORA <em>27</em></h1><p style="font-size:18px;font-style:italic;color:white;margin:5px 0 18px">Football Without Limits.</p>'+
 '<div class="match line">'+[db.home,db.away].map(i=>'<div class="row ellipsis">'+badge(i)+'<strong class="ellipsis">'+esc(nameOf(i))+'</strong></div>').join('<span class="eyebrow">VS</span>')+'</div>'+
 btn(L('Anstoß','Kick-off'),"setup('quick')",true)+grid(btn(L('Trainerkarriere','Manager career'),"hub('manager')")+btn(L('Spielerkarriere','Player career'),"hub('pro')")+btn(L('Eigener Pokal','Custom cup'),"hub('cup')")+btn(L('Lokal · 2 Spieler','Local · 2 players'),"setup('local')")+btn(L('Karrieren +','Careers +'),'plusMenu16()')+btn('✦ International','intl15(false)',true)+btn(L('Straßenfußball · 3 × 3','Street football · 3 × 3'),"start('street')")+btn(L('Trainingsarena','Practice arena'),"training19()")+btn(L('Elfmeterschießen','Penalty shootout'),"setup('pens')")+btn(L('Vereinseditor','Club editor'),'editor()')+btn(L('Steuerung','Controls'),'controls08()')+btn(L('Optionen','Settings'),'options()'))+
 '<div class="line" style="margin-top:12px"><small><b>'+clubs.length+'</b> '+L('Teams','teams')+' &nbsp; / &nbsp; <b>'+leagues.length+'</b> '+L('Ligen','leagues')+' &nbsp; / &nbsp; 11 vs. 11</small>'+smallBtn(L('Daten & Quellen','Data & sources'),'sources()')+'</div>',false,'<span class="smhide">2026 / 27 &nbsp; &nbsp;</span>'+smallBtn(db.en?'EN &nbsp; / &nbsp; Deutsch':'DE &nbsp; / &nbsp; English','db.en=!db.en;save();home()'))}
@@ -1667,7 +1679,7 @@ let [a,b]=myPair(),[x,y]=result(a,b)
 if(a!==C.club)[x,y]=[y,x]
 let scored=0;if(slot==='pro')for(let j=0;j<x;j++)if(Math.random()<.35)scored++
 advance(x,y,scored);dashboard();$('ui').insertAdjacentHTML('afterbegin','<div class="match">'+L('Simuliert','Simulated')+' · '+esc(nameOf(a))+' <b>'+myPair(C.round-1).slice(2).join(' : ')+'</b> '+esc(nameOf(b))+'</div>');if(titleWon())beginFinale()}
-function stopGame(){charging21=null;challenge19=false;endFilm();matchPanel.hidden=true;document.body.classList.remove('break08','pens08');$('notice').style.top='';paused=false;for(let p of players){p.sent=false;p.subbed=false;p.fatigue=0}shootout=null;if(replay)rewind();cheer=null;netHit=0;playing=false;$('map').hidden=true;$('p1').innerHTML=$('p2').innerHTML='';keys={};$('help').innerHTML=$('hud').innerHTML=$('notice').innerHTML=''}
+function stopGame(){single22=null;penPad22.hidden=true;penState22="";charging21=null;challenge19=false;endFilm();matchPanel.hidden=true;document.body.classList.remove('break08','pens08');$('notice').style.top='';paused=false;for(let p of players){p.sent=false;p.subbed=false;p.fatigue=0}shootout=null;if(replay)rewind();cheer=null;netHit=0;playing=false;$('map').hidden=true;$('p1').innerHTML=$('p2').innerHTML='';keys={};$('help').innerHTML=$('hud').innerHTML=$('notice').innerHTML=''}
 function abort(){stopGame();if(mode==='cap')return phone21();if(mode==='intl')return board15();if(db[mode]?.bracket)dashboard();else home()}
 function finish(){if(mode==='cap'){
 let l=life21();l.call=false;l.caps++;l.fans+=150+proGoals*100
@@ -2223,12 +2235,12 @@ let smooth=1-Math.exp(-dt*7);viewX+=(B.x-viewX)*smooth;viewZ+=(B.z-viewZ)*smooth
 let tv=db.zoom===1,lead=tv?clamp((owner?owner.vx:B.vx)*.32,5):0;frame.lead=T.MathUtils.lerp(frame.lead||0,lead,1-Math.exp(-dt*3));let x=clamp(viewX*.96+frame.lead,44),z=viewZ*.94,h=Math.max([23,26,49][db.zoom],31/cam.aspect);frame.height=T.MathUtils.lerp(frame.height||h,h+(tv?3-4*Math.abs(x)/44+Math.min(3,B.y):0),1-Math.exp(-dt*2.7));h=frame.height
 cam.position.set(tv?x*.73:x,h,z+h*(tv?1.19:.90));cam.lookAt(x,tv?1:0,z)
 ball.scale.setScalar(1);cam.clearViewOffset();tiers[0].visible=!!(replay||cheer||intro>0&&awaitKick)
-if(shootout)penCamera();else if(replay){let d=replay.side??=(B.x<0?-1:1),angles=[[B.x-d*8,4,B.z+10],[d*56,4.7,7],[B.x+d*5,1.7,B.z-6]],pos=angles[replay.angle];pos[0]=clamp(pos[0],56);pos[2]=clamp(pos[2],36);cam.position.set(...pos);cam.lookAt(B.x,B.y+.38,B.z)}
+if(shootout)penCamera();else if((fieldPen22()||single22)&&!replay){let d=owner?.dir??-single22.g.dir;cam.position.set((34.65-Math.max(0,12/cam.aspect-17))*d,2.38,-.65*d);cam.lookAt(50*d,1.05,0)}else if(replay){let d=replay.side??=(B.x<0?-1:1),angles=[[B.x-d*8,4,B.z+10],[d*56,4.7,7],[B.x+d*5,1.7,B.z-6]],pos=angles[replay.angle];pos[0]=clamp(pos[0],56);pos[2]=clamp(pos[2],36);cam.position.set(...pos);cam.lookAt(B.x,B.y+.38,B.z)}
 else if(cheer&&cheer.p){let p=cheer.p;cam.position.set(p.x+goalSide*3.2,1.46,p.z+2.3);cam.lookAt(p.x,1.13,p.z)}
 else if(intro>0&&awaitKick){let u=T.MathUtils.smoothstep(intro,0,2.3);cam.position.lerp(new T.Vector3(4,1.44,6),u);cam.lookAt(0,1,0)}
 }else{
 frame.height=frame.lead=0;tiers[0].visible=true;cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.22,0,innerWidth,innerHeight);cam.position.set(1.75,1.25,1.14+Math.sin(phase*.28)*.46);cam.lookAt(-1,.96,0);ball.position.set(-.65,.164,.51);bs.position.set(-.65,.049,.51);ball.scale.setScalar(.66)}
-if(film09){filmCamera();fillLight.intensity=1.28;}if(ceremony)finaleCamera();invade17(ceremony?.t);scale17();show21();touchSync18();update13(dt);atmosphere21();lens16();if(scene13)camera13();R.render(scene,cam)}
+if(film09){filmCamera();fillLight.intensity=1.28;}if(ceremony)finaleCamera();invade17(ceremony?.t);scale17();show21();touchSync18();padSync22();update13(dt);atmosphere21();lens16();if(scene13)camera13();R.render(scene,cam)}
 const formats15=[
 ['UEFA Champions League','CL','#88baff',8],['UEFA Europa League','EL','#ffa047',8],['UEFA Conference League','CO','#68e696',6],['UEFA Super Cup','SC','#78eeee',0],
 ['FIFA World Cup','WC','#ffda7c',12],['AFC Asian Cup','AS','#ff8a93',6],['Africa Cup of Nations','AF','#7cdda8',6],['Concacaf Gold Cup','GC','#ffc650',4]]
@@ -2675,6 +2687,7 @@ touchSync18=()=>{
 let visible=playing&&!paused&&!film09&&!replay&&!ceremony&&!scene13
 if(charging21?.p&&charging21.p!==owner)charging21=null;if(!visible){charging21=null;if(!root.hidden){clear();root.hidden=true}return}
 root.hidden=false
+let only=!!(shootout||fieldPen22());if(only&&!root.classList.contains('penOnly22')){clear();charging21=null}root.classList.toggle('penOnly22',only)
 let state=[challenge19,db.en,mode,owner?.t,!!shootout,shootout?.turn].join('/')
 if(old===state)return
 old=state;touchSize21()
@@ -2788,7 +2801,7 @@ let label=$('cache20')
 try{
 let reg=await navigator.serviceWorker.register('./sw.js')
 await navigator.serviceWorker.ready
-let c=await caches.open('pitchora-21')
+let c=await caches.open('pitchora-211')
 let ready=await c.match(new URL('./index.html',location.href))
 if(label)label.textContent=ready?L('Spiel offline gespeichert','Game cached offline'):L('Noch nicht gespeichert. Später erneut prüfen.','Not saved yet. Check again later.')
 }catch{if(label)label.textContent=L('Offline-Speicherung fehlt. sw.js prüfen.','Offline unavailable. Check sw.js.')}}
@@ -2976,7 +2989,7 @@ B.vx*=f;B.vz*=f;B.vy=4.905*t+.54;B.spin=0
 function manual21(){
 return keys.KeyG&&!['pro','cap','street','drill','pens','ref'].includes(mode)&&!shootout&&!awaitKick&&!restart&&!players[0].sent&&(!owner||owner.t===1||owner===players[0])
 }
-function show21(){
+function show21(){if(fieldPen22()||single22)return;
 if(!playing||film09||cheer||shootout||replay||['street','drill'].includes(mode)||ceremony)return
 let a=db.angle21
 if(a===3)a=Math.abs(viewX)>32?2:0
@@ -3008,6 +3021,45 @@ source.root.traverse(o=>a.push(o));m.traverse(o=>b.push(o))
 m.userData.arms=source.arms.map(o=>b[a.indexOf(o)])
 m.visible=true;bench21.add(m)}
 bench21.visible=false
+
+const penPad22=document.createElement('section')
+penPad22.id='penPad22';penPad22.hidden=true;document.body.appendChild(penPad22)
+let penState22='',single22=null
+function fieldPen22(){return touch18&&!shootout&&owner&&restart===L('Elfmeter','Penalty')&&mode!=='local'&&mode!=='street'&&mode!=='drill'}
+function padSync22(){
+let active=touch18&&playing&&!film09&&!replay&&!paused&&!ceremony&&!scene13
+let field=fieldPen22(),s=shootout
+let ready=active&&(s?s.phase==='ready':field&&freeze<=0)
+let state=ready?(s?s.t:owner.t)+'/'+db.en+'/'+!!field:''
+if(state===penState22)return
+penState22=state;penPad22.hidden=!ready
+if(!ready)return
+let defend=s?s.t:owner.t
+let names=L(['Links','Mitte','Rechts'],['Left','Centre','Right'])
+let arrows=defend?['←','●','→']:['↖','↑','↗','↙','↓','↘']
+penPad22.innerHTML='<strong>'+ (defend?L('Torwart · Richtung antippen','Keeper · Tap a direction'):L('Schuss · Ziel antippen','Shoot · Tap a target'))+'</strong><div>'+arrows.map((a,i)=>'<button type="button" data-pen="'+i+'"><b>'+a+'</b>'+names[i%3]+(defend?'':i<3?L(' hoch',' high'):L(' flach',' low'))+'</button>').join('')+'</div>'
+}
+penPad22.onclick=e=>{
+let btn=e.target.closest('button')
+if(!btn||!penState22||!playing||paused||film09||replay||penPad22.hidden)return
+let i=+btn.dataset.pen,h=i%3-1
+if(shootout&&shootout.phase==='ready')takePen(h,i<3)
+else if(fieldPen22()&&freeze<=0){
+let p=owner,g=sides[1-p.t][0],defend=p.t,aim=defend?Math.random()*2-1:h,high=defend?Math.random()<.5:i<3
+let guess=defend?h:Math.floor(Math.random()*3)-1
+keys={};pending=[];kick(p,false,aim)
+B.vy=high?5.22:2.72
+single22={g,guess,age:0}
+}else return
+penState22='';penPad22.hidden=true
+}
+function fieldStep22(dt){
+if(!single22)return
+let s=single22;s.age+=dt
+if(owner||s.age>.72||freeze>0){single22=null;return}
+let g=s.g
+if(s.age>.055){g.z=-g.dir*s.guess*Math.min(2.44,(s.age-.055)*7.5);g.vz=0;g.dive=s.guess?Math.max(0,.61-s.age*.85):0;g.reach=-s.guess}
+}
 
 home();requestAnimationFrame(frame)
 
