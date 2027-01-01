@@ -1007,7 +1007,7 @@ p.x=p.dir*(p.i===9?(p.t===t?-.72:-5):-8);p.z=(p.i-9)*6;p.vx=p.vz=0;p.m.rotation.
 active=[9,20];possession(players[9+t*11],.28);B.x=B.z=0;B.y=.22
 }
 let tries12=0
-function drill12(){
+function drill12(){if(round19())return;
 for(let p of players){p.sent=p!==players[9]&&p!==players[11];p.vx=p.vz=p.hurt=p.slide=p.dive=0}
 let p=players[9];p.x=30;p.z=[0,9,-9,4,-4][tries12%5];p.m.rotation.y=1.57
 players[11].x=50;players[11].z=0;B.x=30.68;B.y=.22;B.z=p.z;B.vx=B.vz=B.vy=0
@@ -1015,7 +1015,7 @@ restart='';awaitKick=false;freeze=0;cheer=null;pending=[];target=null;possession
 }
 function start(v,a=db.home,b=db.away){
 reel=[];lastGoal=[];cheer=null;replay=null;netHit=0;intro=0;players.forEach(p=>p.cards=0);say("Willkommen im Stadion. Gleich geht es los.","Welcome to the stadium. Kick-off is moments away.");overtime=false;proGoals=0;lastTouch=null;mode=v;teams=[a,b];score=[0,0];time=db.length;playing=true;paused=false;freeze=0;stamina=1;p2energy=1;keys={};beginBook();reset();menu.hidden=true;$('notice').innerHTML='';$('help').innerHTML=L('WASD Lauf · J Pass / Wechsel · K Schuss / Tackling · Shift Sprint','WASD Move · J Pass / Switch · K Shoot / Tackle · Shift Sprint')+' · E+J '+L('Flanke','Cross')+' · C+K '+L('Kraft','Power')+' · F '+L('Finte','Feint')+' · Q + K ↷ · V Replay · Esc'+(v==='local'?' | P2 ↑↓←→  ,  .':'');$('map').hidden=false;if(v==='street'){street14(0);$('help').textContent=L('3 × 3 · WASD Lauf · J Pass · K Schuss · F Finte · Esc Ende','3 × 3 · WASD Move · J Pass · K Shoot · F Feint · Esc Exit');return}if(v==='drill'){tries12=0;drill12();$('help').textContent=L('WASD Lauf · C halten + K Schuss · R Neuer Ball · Esc Ende','WASD Move · Hold C + K Shoot · R Reset · Esc Exit');return}if(v==='pens')beginPens();showFilm()}
-onkeydown=e=>{if(scene13){end13();return}if(!playing)return;let k=e.code;if(mode==='street'&&k==='Escape'){abort();return}if(mode==='drill'){if(k==='Escape'){abort();return}if(k==='KeyR'){drill12();return}if(!['KeyW','KeyS','KeyA','KeyD','KeyK','KeyC','KeyQ','KeyF','ShiftLeft'].includes(k))return}if(paused){if(k==='Escape'&&!e.repeat)resume08();return}if(film09&&k!=='Escape'){
+onkeydown=e=>{if(scene13){end13();return}if(!playing)return;let k=e.code;if(mode==='street'&&k==='Escape'){abort();return}if(mode==='drill'){if(k==='Escape'){abort();return}if(k==='KeyR'){if(challenge19)return;drill12();return}if(!['KeyW','KeyS','KeyA','KeyD','KeyK','KeyC','KeyQ','KeyF','ShiftLeft'].includes(k))return}if(paused){if(k==='Escape'&&!e.repeat)resume08();return}if(film09&&k!=='Escape'){
 if(['Space','Enter','NumpadEnter'].includes(k)){e.preventDefault();endFilm();return}
 if(!['KeyB','KeyC','KeyE','KeyF','KeyA','KeyS','KeyD','KeyW','KeyK','KeyJ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Comma','Period'].includes(k))return
 endFilm()}
@@ -1065,7 +1065,7 @@ for(let r of sides[1-t])if(dist(p,r)<4)r.z=clamp(r.z+(z>=0?-5:5),33)
 if(!keeper)playFx(1,.25);notice(label+' · '+club(teams[t]).code,1.3);freeze=.7;restart=label;coach08()}
 function step(dt){
 if(mode==='drill'){
-if(cheer&&freeze<=dt||owner?.t===1||Math.abs(B.z)>33.8||B.x<0||!owner&&B.y<.3&&Math.hypot(B.vx,B.vz)<1){drill12();return}
+if(challenge19&&owner?.t===0&&tries12>shots19.length||cheer&&freeze<=dt||owner?.t===1||Math.abs(B.z)>33.8||B.x<0||!owner&&B.y<.3&&Math.hypot(B.vx,B.vz)<1){drill12();return}
 pending=pending.filter(k=>k!=='KeyJ')
 }
 if(shootout){penStep(dt);return}
@@ -1150,7 +1150,7 @@ if(Math.abs(B.x)>18){
 if(Math.abs(B.z)<1.94&&B.y<1.96){
 let t=B.x<0?1:0;score[t]++;reportEvent(t,L('Tor','Goal'),lastTouch?.name||'');playFx(2,.8);cheer={p:lastTouch,team:t};goalSide=t?-1:1;freeze=1.6;notice(L('Tor!','Goal!'),1.6);return}
 B.x=clamp(B.x,17.9);B.vx*=-.75;target=null}}
-if(mode==='drill'&&B.x>52.7&&(Math.abs(B.z)>=3.47||B.y>=2.25)){drill12();return}if(Math.abs(B.x)>52.7){
+if(challenge19&&owner&&B.x>52.7){drill12();return}if(mode==='drill'&&B.x>52.7&&(Math.abs(B.z)>=3.47||B.y>=2.25)){drill12();return}if(Math.abs(B.x)>52.7){
 let t=B.x>0?0:1,dir=t?-1:1
 if(Math.abs(B.z)<3.47&&B.y<2.25){
 let finisher=owner||lastTouch;if(!t&&finisher===players[9])proGoals++;score[t]++
@@ -1460,9 +1460,9 @@ $('ui').innerHTML=s}
 function pick(id,list,v,change=''){return '<select id="'+id+'" onchange="'+change+'">'+list.map((n,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'}
 function home(){
 teams=[db.home,db.away];reset()
-page('<div class="eyebrow">Offline &nbsp; / &nbsp; Club Edition &nbsp; • &nbsp; 0.18</div><h1>PITCHORA <em>27</em></h1><p style="font-size:18px;font-style:italic;color:white;margin:5px 0 18px">Football Without Limits.</p>'+
+page('<div class="eyebrow">Offline &nbsp; / &nbsp; Club Edition &nbsp; • &nbsp; 0.19</div><h1>PITCHORA <em>27</em></h1><p style="font-size:18px;font-style:italic;color:white;margin:5px 0 18px">Football Without Limits.</p>'+
 '<div class="match line">'+[db.home,db.away].map(i=>'<div class="row ellipsis">'+badge(i)+'<strong class="ellipsis">'+esc(nameOf(i))+'</strong></div>').join('<span class="eyebrow">VS</span>')+'</div>'+
-btn(L('Anstoß','Kick-off'),"setup('quick')",true)+grid(btn(L('Trainerkarriere','Manager career'),"hub('manager')")+btn(L('Spielerkarriere','Player career'),"hub('pro')")+btn(L('Eigener Pokal','Custom cup'),"hub('cup')")+btn(L('Lokal · 2 Spieler','Local · 2 players'),"setup('local')")+btn(L('Karrieren +','Careers +'),'plusMenu16()')+btn('✦ International','intl15(false)',true)+btn(L('Straßenfußball · 3 × 3','Street football · 3 × 3'),"start('street')")+btn(L('Trainingsarena','Practice arena'),"start('drill')")+btn(L('Elfmeterschießen','Penalty shootout'),"setup('pens')")+btn(L('Vereinseditor','Club editor'),'editor()')+btn(L('Steuerung','Controls'),'controls08()')+btn(L('Optionen','Settings'),'options()'))+
+btn(L('Anstoß','Kick-off'),"setup('quick')",true)+grid(btn(L('Trainerkarriere','Manager career'),"hub('manager')")+btn(L('Spielerkarriere','Player career'),"hub('pro')")+btn(L('Eigener Pokal','Custom cup'),"hub('cup')")+btn(L('Lokal · 2 Spieler','Local · 2 players'),"setup('local')")+btn(L('Karrieren +','Careers +'),'plusMenu16()')+btn('✦ International','intl15(false)',true)+btn(L('Straßenfußball · 3 × 3','Street football · 3 × 3'),"start('street')")+btn(L('Trainingsarena','Practice arena'),"training19()")+btn(L('Elfmeterschießen','Penalty shootout'),"setup('pens')")+btn(L('Vereinseditor','Club editor'),'editor()')+btn(L('Steuerung','Controls'),'controls08()')+btn(L('Optionen','Settings'),'options()'))+
 '<div class="line" style="margin-top:12px"><small><b>'+clubs.length+'</b> '+L('Teams','teams')+' &nbsp; / &nbsp; <b>'+leagues.length+'</b> '+L('Ligen','leagues')+' &nbsp; / &nbsp; 11 vs. 11</small>'+smallBtn(L('Daten & Quellen','Data & sources'),'sources()')+'</div>',false,'<span class="smhide">2026 / 27 &nbsp; &nbsp;</span>'+smallBtn(db.en?'EN &nbsp; / &nbsp; Deutsch':'DE &nbsp; / &nbsp; English','db.en=!db.en;save();home()'))}
 function sources(){page('<h2>'+L('Vereinsdaten','Club data')+'</h2><p>'+L('Vereine und Ligazugehörigkeit laut verlinkten Quellen. Für Deutschland sind die Paarungen nach Spieltag der veröffentlichten Saisonpläne 2026/27 hinterlegt. Sonst erstellt das Spiel eine eigene Hin- und Rückrunde. Verschiebungen und Sonderregeln wie Aufstieg, Play-offs und Punktabzüge werden nicht abgebildet.','Club names and league membership follow the linked sources. German fixtures follow the published 2026/27 matchdays. Other leagues use a generated double round robin. Rescheduled matches and special rules such as promotion, play-offs or points deductions are not included.')+'</p><p>'+L('Die Spielstärke ist ein editierbarer Spielwert. Sie kombiniert einen geschätzten Ligawert mit bis zu ±8 Punkten nach Tabellenplatz (Datenabruf Dezember 2026). Für Ligue 2, Liga Portugal 2 und OFC gilt nur der Ligawert. Unter Optionen kannst du alle Teams gleich stark einstellen.','Ratings are editable gameplay parameters. They combine an estimated league baseline with up to ±8 points for league position (December 2026 snapshot). Ligue 2, Liga Portugal 2 and OFC use only the baseline. Enable equal ratings in Settings.')+'</p><p>'+credits()+'<p>MakeHuman Community · CC0 / Blender 5.3 · ambientCG Grass004 2K</p>'+'</p><div class="catalog">'+leagues.map(l=>'<div class="match"><a target="_blank" rel="noopener noreferrer" href="'+esc(l.source)+'">'+l.region+' &nbsp; '+esc(l.name)+' ↗<br><small>'+l.season+' · '+l.ids.length+' Teams</small></a>'+(l.formSource?' &nbsp; <a target="_blank" rel="noopener noreferrer" href="'+esc(l.formSource)+'">'+L('Tabelle','Table')+' ↗</a>':'')+'</div>').join('')+'</div>'+back(),true)}
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'')
@@ -1494,7 +1494,7 @@ page('<div class="line"><h2>'+(versus==='pens'?L('Elfmeterschießen','Penalty sh
 function switchSide(t){choose(t?L('Gast wählen','Choose away team'):L('Heim wählen','Choose home team'),draft[t],i=>{draft[t]=i;preview()},preview,[draft[1-t]])}
 function launch(){[db.home,db.away]=draft;save();start(versus,...draft)}
 function difficulty(){return pick('level',L(['KI · Leicht','KI · Normal','KI · Schwer'],['AI · Easy','AI · Normal','AI · Hard']),db.level,'db.level=+this.value;save()')}
-function options(){page('<h2>'+L('Optionen','Settings')+'</h2>'+L('KI-Stärke','AI difficulty')+difficulty()+balance()+L('Spielzeit','Duration')+pick('duration',['1 min','2 min','4 min'],[60,120,240].indexOf(db.length),'db.length=[60,120,240][this.value];save()')+L('Vor dem Spiel','Pre-match scenes')+pick('intro09',L(['Stadion & Einlauf · 12 s','Kurz · 4 s','Aus'],['Stadium & walkout · 12 s','Short · 4 s','Off']),db.intro09||0,'db.intro09=+this.value;save()')+L('Licht','Lighting')+pick('light',L(['Tag','Flutlicht'],['Day','Floodlights']),+!!db.night,'db.night=+this.value;save()')+L('Lokale Stimme, falls installiert','Local voice, if installed')+pick('voice',L(['Aus','An'],['Off','On']),+!!db.comments,'db.comments=+this.value;save()')+L('Wetter','Weather')+pick('weather',L(['Dynamisch','Sonne','Regen','Schnee'],['Dynamic','Sun','Rain','Snow']),db.weather||0,'db.weather=+this.value;save()')+L('Lautstärke','Volume')+pick('mix07',['40%','70%','100%'],[.4,.7,1].indexOf(db.mix07??1),'db.mix07=[.4,.7,1][this.value];save()')+L('Stadionton','Crowd')+pick('sound',L(['An','Aus'],['On','Off']),+!!db.mute,'db.mute=+this.value;save()')+L('Grafik','Graphics')+pick('res',L(['Niedrig','Mittel','Hoch','Ultra'],['Low','Medium','High','Ultra']),[.625,.75,1,1.25].indexOf(db.res),'db.res=[.625,.75,1,1.25][this.value];resize();save()')+L('Kamera','Camera')+pick('zoom',L(['Nah','Übertragung','Weit'],['Close','Broadcast','Wide']),db.zoom,'db.zoom=+this.value;save()')+btn('★ '+L('Vorschau · Titelfeier','Preview · Trophy ceremony'),'beginFinale(true)')+btn('OK','home()',true)+'<p>'+L('Automatisches Speichern im aktuellen Browser. Für deine Spielstände öffne dieselbe Datei am selben Ort.','Saved automatically in this browser. Reopen this file at the same location to access your saves.')+'</p>'+btn(L('Daten & Quellen','Data & sources'),'sources()'))}
+function options(){page('<h2>'+L('Optionen','Settings')+'</h2>'+btn(L('Spielstände übertragen','Transfer saves'),'saves19()')+L('KI-Stärke','AI difficulty')+difficulty()+balance()+L('Spielzeit','Duration')+pick('duration',['1 min','2 min','4 min'],[60,120,240].indexOf(db.length),'db.length=[60,120,240][this.value];save()')+L('Vor dem Spiel','Pre-match scenes')+pick('intro09',L(['Stadion & Einlauf · 12 s','Kurz · 4 s','Aus'],['Stadium & walkout · 12 s','Short · 4 s','Off']),db.intro09||0,'db.intro09=+this.value;save()')+L('Licht','Lighting')+pick('light',L(['Tag','Flutlicht'],['Day','Floodlights']),+!!db.night,'db.night=+this.value;save()')+L('Lokale Stimme, falls installiert','Local voice, if installed')+pick('voice',L(['Aus','An'],['Off','On']),+!!db.comments,'db.comments=+this.value;save()')+L('Wetter','Weather')+pick('weather',L(['Dynamisch','Sonne','Regen','Schnee'],['Dynamic','Sun','Rain','Snow']),db.weather||0,'db.weather=+this.value;save()')+L('Lautstärke','Volume')+pick('mix07',['40%','70%','100%'],[.4,.7,1].indexOf(db.mix07??1),'db.mix07=[.4,.7,1][this.value];save()')+L('Stadionton','Crowd')+pick('sound',L(['An','Aus'],['On','Off']),+!!db.mute,'db.mute=+this.value;save()')+L('Grafik','Graphics')+pick('res',L(['Niedrig','Mittel','Hoch','Ultra'],['Low','Medium','High','Ultra']),[.625,.75,1,1.25].indexOf(db.res),'db.res=[.625,.75,1,1.25][this.value];resize();save()')+L('Kamera','Camera')+pick('zoom',L(['Nah','Übertragung','Weit'],['Close','Broadcast','Wide']),db.zoom,'db.zoom=+this.value;save()')+btn('★ '+L('Vorschau · Titelfeier','Preview · Trophy ceremony'),'beginFinale(true)')+btn('OK','home()',true)+'<p>'+L('Automatisches Speichern im aktuellen Browser. Für deine Spielstände öffne dieselbe Datei am selben Ort.','Saved automatically in this browser. Reopen this file at the same location to access your saves.')+'</p>'+btn(L('Daten & Quellen','Data & sources'),'sources()'))}
 function editor(){choose(L('Vereinseditor','Club editor'),db.home,editClub,home)}
 function editClub(i){
 let c=club(i)
@@ -1650,7 +1650,7 @@ let [a,b]=myPair(),[x,y]=result(a,b)
 if(a!==C.club)[x,y]=[y,x]
 let scored=0;if(slot==='pro')for(let j=0;j<x;j++)if(Math.random()<.35)scored++
 advance(x,y,scored);dashboard();$('ui').insertAdjacentHTML('afterbegin','<div class="match">'+L('Simuliert','Simulated')+' · '+esc(nameOf(a))+' <b>'+myPair(C.round-1).slice(2).join(' : ')+'</b> '+esc(nameOf(b))+'</div>');if(titleWon())beginFinale()}
-function stopGame(){endFilm();matchPanel.hidden=true;document.body.classList.remove('break08','pens08');$('notice').style.top='';paused=false;for(let p of players){p.sent=false;p.subbed=false;p.fatigue=0}shootout=null;if(replay)rewind();cheer=null;netHit=0;playing=false;$('map').hidden=true;$('p1').innerHTML=$('p2').innerHTML='';keys={};$('help').innerHTML=$('hud').innerHTML=$('notice').innerHTML=''}
+function stopGame(){challenge19=false;endFilm();matchPanel.hidden=true;document.body.classList.remove('break08','pens08');$('notice').style.top='';paused=false;for(let p of players){p.sent=false;p.subbed=false;p.fatigue=0}shootout=null;if(replay)rewind();cheer=null;netHit=0;playing=false;$('map').hidden=true;$('p1').innerHTML=$('p2').innerHTML='';keys={};$('help').innerHTML=$('hud').innerHTML=$('notice').innerHTML=''}
 function abort(){stopGame();if(mode==='intl')return board15();if(db[mode]?.bracket)dashboard();else home()}
 function finish(){if(mode==='intl')return finish15();
 let [x,y]=score,[a,b]=teams
@@ -2183,7 +2183,7 @@ if(replay)showReplay(dt);else {pad();acc+=dt;while(acc>=1/90&&playing&&!replay){
 if(playing){
 let names=teams.map((id,t)=>'<i class="dot" style="--kit:'+kits[t][0]+'"></i> '+esc(innerWidth<1140?club(id).code:nameOf(id)))
 let hud=shootout?penHud():names[0]+' &nbsp; '+score.join(' – ')+' &nbsp; '+names[1]+' &nbsp; <b>'+(overtime?'Golden Goal':Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0'))+'</b>'
-if(mode==='intl')hud='<span style="color:'+formats15[W15.k][2]+'">'+formats15[W15.k][1]+(W15.stage==='final'?' ★':'')+(W15.extra?' ET':'')+'</span> · '+hud;if(mode==='drill')hud=L('Treffer ','Goals ')+score[0]+' / '+tries12;if(!shootout&&keys.KeyC&&owner?.t===0)hud+='<br>'+L('Kraft ','Power ')+Math.round(power12*100)+'% <progress max=100 value='+Math.round(power12*100)+'></progress>';if(frame.hud!==hud||!$('hud').innerHTML){$('hud').innerHTML=hud;frame.hud=hud}
+if(mode==='intl')hud='<span style="color:'+formats15[W15.k][2]+'">'+formats15[W15.k][1]+(W15.stage==='final'?' ★':'')+(W15.extra?' ET':'')+'</span> · '+hud;if(challenge19)hud=(shots19.length+1)+'/10 · '+score[0]+' ⚽';else if(mode==='drill')hud=L('Treffer ','Goals ')+score[0]+' / '+tries12;if(!shootout&&keys.KeyC&&owner?.t===0)hud+='<br>'+L('Kraft ','Power ')+Math.round(power12*100)+'% <progress max=100 value='+Math.round(power12*100)+'></progress>';if(frame.hud!==hud||!$('hud').innerHTML){$('hud').innerHTML=hud;frame.hud=hud}
 let pair=active.map((ix,t)=>{let p=players[ix];return '<strong><b>'+esc(club(teams[t]).code)+'</b> &nbsp; '+esc(p.name)+'</strong>'+(t&&mode!=='local'?'':'<i style="width:'+Math.max(1,(t?p2energy:stamina)*100)+'%"></i>')})
 if(frame.one!==pair[0]||!$('p1').innerHTML){$('p1').innerHTML=pair[0];frame.one=pair[0]}if(frame.two!==pair[1]||!$('p2').innerHTML){$('p2').innerHTML=pair[1];frame.two=pair[1]}radar()
 }}
@@ -2578,15 +2578,82 @@ touchSync18=()=>{
 let visible=playing&&!paused&&!film09&&!replay&&!ceremony&&!scene13
 if(!visible){if(!root.hidden){clear();root.hidden=true}return}
 root.hidden=false
-let state=[db.en,mode,owner?.t,!!shootout,shootout?.turn].join('/')
+let state=[challenge19,db.en,mode,owner?.t,!!shootout,shootout?.turn].join('/')
 if(old===state)return
 old=state
 let labels=[L('Flanke','Cross'),'Sprint',L('Finte','Feint'),owner?.t===0?L('Pass','Pass'):L('Wechsel','Switch'),shootout?L('Aktion','Action'):owner?.t===1?L('Zweikampf','Tackle'):L('Schuss','Shoot')]
 root.querySelectorAll('#buttons18 button').forEach((b,i)=>{b.textContent=labels[i];b.hidden=!!shootout&&i!==4||mode==='drill'&&(i===0||i===3)})
 $('view18').textContent=mode==='drill'?L('Neu','Reset'):'↺'
-$('view18').hidden=!!shootout||mode==='street'
+$('view18').hidden=challenge19||!!shootout||mode==='street'
 $('pause18').textContent=['drill','street'].includes(mode)?'×':'Ⅱ'
 }
+}
+
+const slots19=['manager','cup','pro','nation16','ref16','events15','range19']
+function pack19(){
+return {type:'PITCHORA-27',schema:1,date:new Date().toISOString(),data:Object.fromEntries(slots19.filter(k=>db[k]!=null).map(k=>[k,db[k]]))}
+}
+function export19(){
+let file=pack19(),a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}))
+a.download='Pitchora-'+file.date.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function saves19(){
+page('<h2>'+L('Spielstände','Save games')+'</h2><p>'+L('Karrieren, Pokale und Trainingsrekorde als Datei übertragen. Einstellungen und Vereinseditor bleiben auf dem Gerät.','Transfer careers, cups and training records by file. Settings and editor changes stay on this device.')+'</p>'+btn(L('Datei exportieren','Export file'),'export19()',true)+'<p>'+L('Nur eigene Dateien laden. Enthaltene Spielstände ersetzen dieselben Modi auf diesem Gerät.','Only load your own files. Included modes replace their local saves.')+'</p><input type="file" accept=".json,application/json" onchange="read19(this.files[0])"><p id="msg19"></p>'+btn(L('Zurück','Back'),'options()'))
+}
+function validate19(file){
+let check=b=>{if(!b)throw Error('invalid')}
+check(file.type==='PITCHORA-27'&&file.schema===1&&file.data&&Object.keys(file.data).length)
+function walk(x,d){
+check(d<24)
+if(typeof x==='string')check(x.length<512&&!/[<>]/.test(x))
+if(x&&typeof x==='object')for(let k of Object.keys(x)){
+check(/^[a-zA-Z0-9_-]+$/.test(k)&&!['__proto__','prototype','constructor'].includes(k));walk(x[k],d+1)}
+}
+walk(file.data,0)
+for(let [s,v] of Object.entries(file.data)){
+check(slots19.includes(s)&&v&&typeof v==='object'&&!Array.isArray(v))
+if(['manager','cup','pro'].includes(s)){
+check(Number.isInteger(v.club)&&Array.isArray(v.history)&&Array.isArray(v.bracket)&&Number.isInteger(v.round)&&v.round>=0&&v.round<=v.bracket.length)
+check(v.club>=0&&v.club<clubs.length||s==='manager'&&v.club===-1000&&Number.isInteger(v.custom16?.league)&&leagues[v.custom16.league]?.ids.includes(v.custom16.seat))
+check(v.bracket.every(day=>Array.isArray(day)&&day.every(g=>Array.isArray(g)&&g.slice(0,2).every(i=>Number.isInteger(i)&&(i>=0&&i<clubs.length||i===-1000&&v.club===i)))))
+}
+if(s==='nation16')check(nations15[4].includes(v.club)&&Array.isArray(v.log))
+if(s==='range19')check(Number.isInteger(v.best)&&v.best>=0&&v.best<=10&&Array.isArray(v.last))
+if(s==='ref16')check(Number.isInteger(v.right)&&Number.isInteger(v.total))
+if(s==='events15'||v.events15)for(let [i,w] of Object.entries(s==='events15'?v:v.events15)){
+check(Number.isInteger(w.k)&&w.k===+i&&formats15[i]&&Array.isArray(w.history)&&w.history.length&&Array.isArray(w.days)&&Number.isInteger(w.id)&&Number.isInteger(w.ix))
+}
+}
+return file.data
+}
+async function read19(f){
+if(!f)return
+let msg=$('msg19')
+try{
+if(f.size>5000000)throw Error()
+let data=validate19(JSON.parse(await f.text()))
+let names=L(['Trainer','Pokal','Profi','Nationalteam','Schiedsrichter','International','Training'],['Manager','Cup','Pro','National team','Referee','International','Training'])
+if(!confirm(L('Diese Bereiche übernehmen?','Import these modes?')+'\n'+Object.keys(data).map(k=>names[slots19.indexOf(k)]).join(' · ')))return
+let next=JSON.stringify({...db,...data})
+localStorage.setItem(key,next);Object.assign(db,data);mount16()
+msg.textContent=L('Gespeichert. Du kannst im Hauptmenü weiterspielen.','Saved. Continue from the main menu.')
+}catch{msg.textContent=L('Datei ungültig oder zu wenig Speicher.','Invalid file or insufficient storage.')}
+}
+let challenge19=false,shots19=[]
+function training19(){
+let r=db.range19
+page('<span class="eyebrow">PITCHORA / FINISHING</span><h2>'+L('Trainingsarena','Practice arena')+'</h2><p>'+L('Zehn Abschlüsse aus fünf Positionen. Jeder Versuch zählt.','Ten shots from five positions. Every attempt counts.')+'</p>'+panel('<h3>'+L('Persönlicher Rekord','Personal best')+' · '+(r?r.best+' / 10':'—')+'</h3>'+(r?r.last.map(x=>'<span style="display:inline-block;margin:4px;padding:8px;background:#1a3551;border-radius:10px">'+x+'/10</span>').join(''):''))+btn(L('10 Schüsse','10 shots'),'start19()',true)+btn(L('Freies Training','Free practice'),"start('drill')"))
+}
+function start19(){start('drill');challenge19=true;shots19=[];$('view18')&&($('view18').hidden=true)}
+function round19(){
+if(!challenge19)return false
+if(tries12>shots19.length)shots19.push(score[0]>shots19.filter(Boolean).length)
+if(shots19.length<10)return false
+let n=shots19.filter(Boolean).length,r=db.range19??={best:0,last:[]}
+r.best=Math.max(r.best,n);r.last=[n,...r.last].slice(0,5);save();stopGame()
+page('<span class="eyebrow">10 / 10</span><h2>'+n+' '+L('Treffer','goals')+'</h2><div style="font-size:23px">'+shots19.map(v=>v?'<span style="color:#bcff51">● </span>':'<span style="color:#ff847e">× </span>').join('')+'</div><p>'+L('Rekord','Best')+' · '+r.best+' / 10</p>'+btn(L('Noch einmal','Retry'),'start19()',true)+btn(L('Trainingsarena','Practice arena'),'training19()'))
+return true
 }
 
 home();requestAnimationFrame(frame)
