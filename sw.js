@@ -1,13 +1,13 @@
-const NAME='pitchora-23',file=new URL('./index.html',self.location).href
+const NAME='pitchora-26',file=new URL('./index.html',self.location).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
 let res=await fetch(file,{cache:'reload'})
-if(!res.ok||!(await res.clone().text()).includes('0.23</div>'))throw Error('wrong build')
+if(!res.ok||!(await res.clone().text()).includes('0.26</div>'))throw Error('wrong build')
 await (await caches.open(NAME)).put(file,res)
 await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
 await self.clients.claim()
-let old=await caches.open('pitchora-22')
+let old=await caches.open('pitchora-25')
 await old.delete(file)
 })()))
 self.addEventListener('fetch',e=>{
